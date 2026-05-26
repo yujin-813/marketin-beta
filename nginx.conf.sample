@@ -1,0 +1,36 @@
+# /etc/nginx/sites-available/marketin
+# 이 파일을 EC2의 nginx sites-available 디렉터리에 두고
+# sites-enabled로 심볼릭 링크 → nginx -t → systemctl reload nginx
+
+server {
+    listen 80;
+    listen [::]:80;
+    server_name marketin.asknuggetdata.com;
+
+    root /var/www/marketin-beta;
+    index index.html;
+
+    # 정적 파일 캐시 (이미지·CSS·JS)
+    location ~* \.(css|js|png|jpg|jpeg|gif|svg|ico|woff2?)$ {
+        expires 7d;
+        add_header Cache-Control "public, immutable";
+    }
+
+    # 기본 라우팅
+    location / {
+        try_files $uri $uri/ =404;
+    }
+
+    # gzip 압축
+    gzip on;
+    gzip_types text/html text/css application/javascript;
+
+    # 보안 헤더 (가볍게)
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+}
+
+# 참고: Cloudflare 프록시(주황 구름)를 켜두면 HTTPS는 Cloudflare가 처리하므로
+# 위 80 포트만 열어두면 됩니다. 프록시를 끄고 직접 HTTPS를 쓰려면
+# certbot --nginx -d marketin.asknuggetdata.com 으로 SSL 인증서를 발급받으세요.

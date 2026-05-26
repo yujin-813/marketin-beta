@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>마켓인 — 채널 라이브러리</title>
+<style>
+  :root{
+    --bg:#FBF7F4; --card:#FFFFFF; --ink:#2A2320; --ink-soft:#6F665F;
+    --line:#EBE3DC; --rose:#C0566E; --rose-dark:#9C3F54; --rose-soft:#F6E7EA;
+    --gold:#C0913F; --gold-soft:#F6EEDD; --good:#3E9E78; --hot:#E36B4A;
+    --shadow:0 6px 24px rgba(60,40,30,.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.55;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:980px;margin:0 auto;padding:0 20px 140px;}
+  header{position:sticky;top:0;z-index:30;background:rgba(251,247,244,.94);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line);}
+  .bar{max-width:980px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:12px;}
+  .logo{font-weight:800;font-size:19px;letter-spacing:-.4px;}
+  .logo b{color:var(--rose);}
+  .logo span{font-weight:500;font-size:12px;color:var(--ink-soft);margin-left:6px;}
+  .lang{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:20px;overflow:hidden;font-size:12px;}
+  .lang button{border:0;background:none;padding:5px 12px;cursor:pointer;color:var(--ink-soft);}
+  .lang button.on{background:var(--rose);color:#fff;}
+
+  .hero{padding:42px 0 8px;}
+  .hero .kicker{font-size:13px;font-weight:700;color:var(--rose);letter-spacing:.4px;margin-bottom:10px;}
+  .hero h1{font-size:32px;letter-spacing:-.7px;line-height:1.25;}
+  .hero p{color:var(--ink-soft);font-size:15.5px;margin-top:10px;max-width:580px;}
+
+  /* mood collections */
+  .mood-section{margin:22px 0 36px;}
+  .mood-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:16px;gap:12px;}
+  .mood-head h2{font-size:24px;font-weight:800;letter-spacing:-.7px;line-height:1.2;}
+  .mood-head .ms{font-size:14px;color:var(--ink-soft);margin-top:5px;}
+  .mood-arrows{display:flex;gap:6px;flex-shrink:0;}
+  .mood-arrows button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);
+    background:var(--card);cursor:pointer;font-size:18px;color:var(--ink);transition:.15s;
+    display:flex;align-items:center;justify-content:center;font-family:inherit;line-height:1;}
+  .mood-arrows button:hover{border-color:var(--rose);color:var(--rose);background:#fff;}
+  .moods{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;
+    padding:4px 2px 10px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;
+    scrollbar-width:none;}
+  .moods::-webkit-scrollbar{display:none;}
+  .mood{flex:0 0 260px;scroll-snap-align:start;cursor:pointer;transition:.18s;
+    background:none;border:0;padding:0;}
+  .mood:hover{transform:translateY(-3px);}
+  .mood .hero{aspect-ratio:1/1;border-radius:12px;position:relative;overflow:hidden;
+    display:flex;align-items:flex-end;justify-content:center;
+    box-shadow:0 6px 22px rgba(60,40,30,.14);}
+  .mood .hero .photo{position:absolute;inset:0;
+    background-size:cover;background-position:center;background-blend-mode:normal;}
+  .mood .hero .vignette{position:absolute;inset:0;
+    box-shadow:inset 0 -50px 80px -50px rgba(0,0,0,.18),inset 0 0 0 1px rgba(255,255,255,.06);
+    pointer-events:none;}
+  .mood .hero .subject{position:relative;z-index:3;font-size:84px;line-height:1;
+    margin-bottom:22px;
+    filter:drop-shadow(0 8px 18px rgba(0,0,0,.30)) drop-shadow(0 2px 4px rgba(0,0,0,.20));}
+  .mood .hero .award{position:absolute;bottom:14px;left:14px;z-index:4;
+    width:44px;height:44px;border-radius:50%;background:#FFD455;
+    display:flex;align-items:center;justify-content:center;
+    font-size:10px;font-weight:800;color:#5B4500;letter-spacing:.3px;
+    box-shadow:0 3px 10px rgba(0,0,0,.20);border:2px solid #FFF1B8;}
+  .mood .heart-m{position:absolute;top:12px;right:12px;width:36px;height:36px;
+    border-radius:50%;background:rgba(255,255,255,.94);display:flex;align-items:center;
+    justify-content:center;cursor:pointer;font-size:16px;color:var(--ink-soft);
+    transition:.15s;border:0;z-index:4;font-family:inherit;
+    box-shadow:0 2px 8px rgba(0,0,0,.12);}
+  .mood .heart-m:hover{background:#fff;color:var(--rose);}
+  .mood .heart-m.on{background:var(--rose);color:#fff;}
+  .mood .info{padding:12px 2px 4px;}
+  .mood .info .loc{display:inline-block;font-size:11.5px;font-weight:600;color:var(--ink-soft);
+    background:#F2ECE6;padding:3px 9px;border-radius:5px;letter-spacing:.2px;}
+  .mood .info .nm{font-size:16px;font-weight:800;margin-top:8px;letter-spacing:-.3px;line-height:1.35;color:var(--ink);}
+  .mood .info .rating{display:flex;align-items:center;gap:6px;margin-top:6px;
+    font-size:13px;font-weight:700;color:var(--ink);}
+  .mood .info .rating .dots{color:var(--good);letter-spacing:1px;font-size:11px;line-height:1;}
+  .mood .info .rating .cnt{color:var(--ink-soft);font-weight:500;}
+  .mood .info .price{font-size:12.5px;color:var(--ink-soft);margin-top:5px;}
+  .mood .info .price b{color:var(--ink);font-weight:800;}
+  .mood.on .hero{box-shadow:0 0 0 3px var(--rose),0 8px 24px rgba(192,86,110,.30);}
+  .mood.on .info .nm{color:var(--rose-dark);}
+
+  .searchbox{position:relative;margin:6px 0 8px;}
+  .searchbox input{width:100%;padding:15px 18px 15px 46px;border:1.5px solid var(--line);
+    border-radius:14px;font-size:15px;font-family:inherit;background:var(--card);
+    color:var(--ink);box-shadow:var(--shadow);}
+  .searchbox input:focus{outline:0;border-color:var(--rose);}
+  .searchbox .si{position:absolute;left:17px;top:50%;transform:translateY(-50%);font-size:17px;}
+  .countline{font-size:13px;color:var(--ink-soft);padding:6px 2px 0;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;}
+  .countline b{color:var(--ink);}
+  .clearmood{font-size:12px;color:var(--rose);cursor:pointer;font-weight:700;}
+
+  .cats{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 6px;}
+  .catchip{border:1px solid var(--line);border-radius:22px;padding:8px 14px;font-size:13px;
+    cursor:pointer;background:var(--card);user-select:none;transition:.13s;display:flex;
+    align-items:center;gap:6px;white-space:nowrap;}
+  .catchip:hover{border-color:var(--rose);}
+  .catchip.on{background:var(--rose);color:#fff;border-color:var(--rose);}
+  .catchip .cnt{font-size:11px;opacity:.7;font-weight:700;}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:18px;}
+  .chcard{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:18px;cursor:pointer;transition:.14s;display:flex;flex-direction:column;gap:8px;position:relative;}
+  .chcard:hover{border-color:var(--rose);transform:translateY(-2px);box-shadow:var(--shadow);}
+  .chcard .top{display:flex;align-items:center;gap:11px;}
+  .chcard .em{width:42px;height:42px;border-radius:11px;background:var(--rose-soft);
+    display:flex;align-items:center;justify-content:center;font-size:21px;flex-shrink:0;}
+  .chcard .nm{font-size:15.5px;font-weight:800;letter-spacing:-.3px;}
+  .chcard .ct{font-size:11px;color:var(--rose-dark);font-weight:700;}
+  .chcard .ds{font-size:13px;color:var(--ink-soft);line-height:1.5;}
+  .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;}
+  .mb{font-size:11px;font-weight:700;padding:3px 8px;border-radius:7px;background:#F2ECE6;color:var(--ink-soft);}
+  .mb.cost-저{background:#E4F3EC;color:var(--good);}
+  .mb.cost-중{background:var(--gold-soft);color:var(--gold);}
+  .mb.cost-고{background:var(--rose-soft);color:var(--rose-dark);}
+  /* award badge */
+  .badge{position:absolute;top:-6px;left:14px;font-size:10px;font-weight:800;
+    padding:4px 9px;border-radius:8px;letter-spacing:.3px;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12);}
+  .badge.BEST{background:var(--gold);}
+  .badge.HOT{background:var(--hot);}
+  .badge.NEW{background:var(--good);}
+  .badge.추천{background:var(--rose);}
+  /* heart save */
+  .heart{position:absolute;top:14px;right:14px;width:30px;height:30px;
+    border-radius:50%;border:1px solid var(--line);background:var(--card);
+    display:flex;align-items:center;justify-content:center;cursor:pointer;
+    font-size:14px;transition:.15s;color:var(--ink-soft);}
+  .heart:hover{border-color:var(--rose);color:var(--rose);}
+  .heart.on{background:var(--rose);border-color:var(--rose);color:#fff;}
+  /* card quote */
+  .cq{font-size:12.5px;color:var(--ink-soft);background:#FBF4F1;
+    border-left:2px solid var(--rose);padding:7px 10px;border-radius:0 7px 7px 0;
+    margin-top:4px;line-height:1.45;font-style:italic;}
+  .cq b{color:var(--ink);font-style:normal;font-weight:700;}
+  .trending{font-size:11px;color:var(--ink-soft);margin-top:2px;}
+  .trending b{color:var(--rose-dark);}
+
+  /* popular section */
+  .pop-section{margin:0 0 36px;}
+  .pop-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px;}
+  .pop-head h2{font-size:22px;font-weight:800;letter-spacing:-.6px;}
+  .pop-head .ms{font-size:13.5px;color:var(--ink-soft);margin-top:4px;}
+  .popular{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;
+    padding:4px 2px 10px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+  .popular::-webkit-scrollbar{display:none;}
+  .popular .chcard{flex:0 0 260px;scroll-snap-align:start;}
+
+  /* category sections */
+  .catnav{position:sticky;top:60px;background:rgba(251,247,244,.96);
+    backdrop-filter:blur(8px);padding:10px 0;margin:0 -20px 18px;
+    padding-left:20px;padding-right:20px;z-index:25;border-bottom:1px solid var(--line);}
+  .catnav .cats{margin:0;}
+  .catblock{margin:0 0 36px;scroll-margin-top:130px;}
+  .catblock h2{font-size:19px;font-weight:800;letter-spacing:-.4px;
+    margin:0 0 14px;display:flex;align-items:center;gap:8px;}
+  .catblock h2 .e{font-size:22px;}
+  .catblock h2 .c{font-size:12px;color:var(--ink-soft);font-weight:600;margin-left:6px;}
+
+  /* lead form */
+  .leadform{display:flex;flex-direction:column;gap:13px;margin-top:14px;}
+  .leadform label{display:block;font-size:12.5px;font-weight:700;color:var(--ink);}
+  .leadform label .req{color:var(--rose);margin-left:2px;}
+  .leadform input,.leadform select,.leadform textarea{
+    width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:9px;
+    font-size:14px;font-family:inherit;background:var(--card);color:var(--ink);
+    margin-top:5px;transition:.13s;}
+  .leadform input:focus,.leadform select:focus,.leadform textarea:focus{
+    outline:0;border-color:var(--rose);}
+  .leadform textarea{resize:vertical;min-height:60px;}
+  .leadform .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .leadform .chsbox{background:var(--rose-soft);border-radius:9px;padding:10px 12px;
+    font-size:12.5px;}
+  .leadform .chsbox .l{font-weight:700;color:var(--rose-dark);margin-bottom:5px;}
+  .leadform .chs-tag{display:inline-block;background:#fff;color:var(--ink);
+    font-size:11.5px;font-weight:600;padding:3px 8px;border-radius:6px;margin:2px 4px 2px 0;
+    border:1px solid var(--line);}
+  .leadform .pp{font-size:11px;color:var(--ink-soft);line-height:1.5;}
+  .leadform .pp a{color:var(--rose);}
+  .leadsuccess{text-align:center;padding:24px 10px;}
+  .leadsuccess .ic{font-size:50px;}
+  .leadsuccess h2{margin:14px 0 6px;}
+  .leadsuccess p{color:var(--ink-soft);font-size:14px;line-height:1.55;}
+  @media(max-width:560px){
+    .leadform .row2{grid-template-columns:1fr;}
+  }
+
+  .empty{text-align:center;padding:60px 20px;color:var(--ink-soft);}
+  .empty .be{font-size:34px;}
+
+  /* modal */
+  .modal{display:none;position:fixed;inset:0;z-index:50;background:rgba(40,30,25,.55);
+    align-items:center;justify-content:center;padding:20px;}
+  .modal.open{display:flex;}
+  .modalbox{background:var(--card);border-radius:18px;max-width:480px;width:100%;
+    padding:26px;animation:fade .22s ease;max-height:90vh;overflow:auto;}
+  @keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  .modalbox .x{float:right;cursor:pointer;color:var(--ink-soft);font-size:20px;border:0;background:none;}
+  .modalbox .mhead{display:flex;align-items:center;gap:13px;margin-bottom:6px;}
+  .modalbox .mem{width:54px;height:54px;border-radius:13px;background:var(--rose-soft);
+    display:flex;align-items:center;justify-content:center;font-size:27px;}
+  .modalbox h2{font-size:21px;letter-spacing:-.4px;}
+  .modalbox .mcat{font-size:12px;color:var(--rose-dark);font-weight:700;}
+  .mrow{display:flex;gap:10px;margin:16px 0;}
+  .mstat{flex:1;background:#F7F1EC;border-radius:11px;padding:11px;text-align:center;}
+  .mstat .ml{font-size:11px;color:var(--ink-soft);}
+  .mstat .mv{font-size:14px;font-weight:800;margin-top:2px;}
+  .mnote{font-size:13.5px;color:var(--ink);background:var(--rose-soft);
+    border-radius:11px;padding:13px 15px;line-height:1.6;margin-bottom:14px;}
+  .mstory{background:#F7F1EC;border-radius:11px;padding:14px 15px;margin-bottom:14px;}
+  .mstory .sl{font-size:11px;font-weight:800;color:var(--rose);letter-spacing:.4px;margin-bottom:6px;}
+  .mstory .st{font-size:14px;line-height:1.55;font-style:italic;color:var(--ink);}
+  .mstory .sw{font-size:12px;color:var(--ink-soft);margin-top:6px;}
+  /* CTA buttons */
+  .ctas{display:flex;gap:8px;margin-top:12px;}
+  .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--rose);color:#fff;border:0;border-radius:12px;padding:14px 18px;
+    font-size:14.5px;font-weight:700;cursor:pointer;transition:.15s;font-family:inherit;}
+  .btn:hover{background:var(--rose-dark);}
+  .btn.ghost{background:none;color:var(--ink);border:1.5px solid var(--line);}
+  .btn.ghost:hover{border-color:var(--rose);background:var(--rose-soft);color:var(--rose-dark);}
+  .btn.ghost.on{background:var(--rose-soft);border-color:var(--rose);color:var(--rose-dark);}
+
+  /* floating tray */
+  .tray{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;
+    background:var(--ink);color:#fff;border-radius:60px;padding:10px 12px 10px 22px;
+    display:none;align-items:center;gap:14px;box-shadow:0 8px 28px rgba(0,0,0,.25);
+    z-index:40;max-width:92%;}
+  .tray.show{display:flex;}
+  .tray .t1{font-size:14px;font-weight:700;}
+  .tray .t1 b{color:#FFC8B4;}
+  .tray .t2{font-size:12px;opacity:.75;}
+  .tray button{background:var(--rose);color:#fff;border:0;border-radius:50px;
+    padding:10px 18px;font-size:13.5px;font-weight:800;cursor:pointer;font-family:inherit;}
+  .tray button:hover{background:var(--rose-dark);}
+  .tray .clr{background:transparent;color:rgba(255,255,255,.7);padding:6px 4px;font-size:12px;font-weight:500;}
+  .tray .clr:hover{color:#fff;background:transparent;}
+
+  /* toast */
+  .toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);
+    bottom:90px;background:var(--ink);color:#fff;padding:11px 18px;border-radius:30px;
+    font-size:13.5px;opacity:0;transition:.3s;z-index:60;pointer-events:none;}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  .protonote{font-size:12px;color:var(--ink-soft);background:#F2ECE6;border-radius:10px;
+    padding:12px 14px;margin-top:26px;display:flex;gap:8px;}
+  @media(max-width:560px){
+    .hero h1{font-size:24px;}
+    .grid{grid-template-columns:1fr;}
+    .mood{flex:0 0 220px;}
+    .mood .hero .subject{font-size:72px;margin-bottom:18px;}
+    .mood-head h2{font-size:20px;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <div class="logo">Market<b>In</b><span>채널 라이브러리 · 프로토타입</span></div>
+    <div class="lang">
+      <button class="on">KO</button>
+      <button title="다국어 지원은 추후 추가 예정">中文</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="kicker">한국 마케팅 채널, 한곳에</div>
+    <h1>당신의 브랜드가 자리잡을 곳,<br>함께 찾아드릴게요</h1>
+    <p>한국의 마케팅 채널을 카테고리별로 모았습니다.
+       마음에 드는 채널을 담아두시면, 마켓인이 컨택해 제안서를 보내드려요.</p>
+  </div>
+
+  <div class="searchbox">
+    <span class="si">🔍</span>
+    <input id="q" type="text" placeholder="채널 검색 — 예: 인플루언서, 올리브영, 광고, 팝업, SEO…">
+  </div>
+  <div class="countline">
+    <span>총 <b id="total">0</b>개 채널 · <b id="catn">10</b>개 카테고리</span>
+    <span id="clearmood" class="clearmood" style="display:none;">× 큐레이션 해제</span>
+  </div>
+
+  <div class="pop-section" id="popSection">
+    <div class="pop-head">
+      <div>
+        <h2>🔥 지금 가장 많이 찾는 채널</h2>
+        <div class="ms">한국 진출 브랜드가 처음 선택하는 다섯 곳</div>
+      </div>
+    </div>
+    <div class="popular" id="popular"></div>
+  </div>
+
+  <div class="mood-section" id="moodSection">
+    <div class="mood-head">
+      <div>
+        <h2>당신의 브랜드를 시작할 곳</h2>
+        <div class="ms">어디부터 시작할지 함께 골라드릴게요</div>
+      </div>
+      <div class="mood-arrows">
+        <button onclick="scrollMoods(-1)" aria-label="이전">‹</button>
+        <button onclick="scrollMoods(1)" aria-label="다음">›</button>
+      </div>
+    </div>
+    <div class="moods" id="moods"></div>
+  </div>
+
+  <div class="catnav" id="catnav">
+    <div class="cats" id="cats"></div>
+  </div>
+
+  <div id="content"></div>
+  <div class="empty" id="empty" style="display:none;">
+    <div class="be">🔍</div>
+    <p>검색 결과가 없어요. 다른 키워드로 찾아보세요.</p>
+  </div>
+
+  <div class="protonote">
+    <span>ℹ️</span>
+    <span><b>베타 테스트 안내.</b> 다양한 분야의 브랜드가 한국 시장 진입을 시도할 때
+      어떤 마케팅 채널이 잘 맞는지 함께 찾아드립니다. 카드의 평점·진출 브랜드 수 등 일부 수치는
+      베타 단계에서 예시값으로 표시되어 있으며 실제 데이터로 점차 교체됩니다.</span>
+  </div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modalbox" id="modalbox"></div>
+</div>
+
+<div class="modal" id="leadModal">
+  <div class="modalbox" id="leadModalBox">
+    <button class="x" onclick="closeLeadModal()">✕</button>
+    <span class="tag free">제안서 요청</span>
+    <h2 style="margin:10px 0 4px;">마켓인이 컨택해 드릴게요</h2>
+    <p style="color:var(--ink-soft);font-size:13.5px;">아래 정보를 남기시면 영업일 내 메일로 회신드립니다.</p>
+
+    <div class="chsbox" id="leadChsBox" style="margin-top:14px;display:none;">
+      <div class="l">요청 대상 채널</div>
+      <div id="leadChannels"></div>
+    </div>
+
+    <form class="leadform" id="leadForm"
+          action="https://formsubmit.co/ajax/info@weirdsector.co.kr" method="POST">
+      <input type="hidden" name="_subject" value="[마켓인] 제안서 요청">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="요청채널" id="hiddenChannels">
+
+      <label>브랜드명 <span class="req">*</span>
+        <input type="text" name="브랜드명" required placeholder="예: PLANT BÉ">
+      </label>
+
+      <div class="row2">
+        <label>본사 국가 <span class="req">*</span>
+          <select name="본사국가" required>
+            <option value="">선택</option>
+            <option>중국</option><option>일본</option><option>미국</option>
+            <option>동남아</option><option>유럽</option><option>한국</option>
+            <option>기타</option>
+          </select>
+        </label>
+        <label>업종 <span class="req">*</span>
+          <select name="업종" required>
+            <option value="">선택</option>
+            <option>뷰티·화장품</option>
+            <option>패션</option>
+            <option>식품·F&B</option>
+            <option>전자제품·가전</option>
+            <option>라이프스타일·생활용품</option>
+            <option>서비스·앱</option>
+            <option>기타</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="row2">
+        <label>한국 시장 경험
+          <select name="한국경험">
+            <option>전혀 없음</option>
+            <option>검토 중</option>
+            <option>일부 진출</option>
+            <option>이미 판매 중</option>
+          </select>
+        </label>
+        <label>월 마케팅 예산
+          <select name="월예산">
+            <option>~500만원</option>
+            <option>500~2,000만원</option>
+            <option>2,000만원 이상</option>
+            <option>모르겠음</option>
+          </select>
+        </label>
+      </div>
+
+      <label>한 줄 메시지 (선택)
+        <textarea name="메시지" placeholder="원하는 결과나 상황을 짧게 알려주세요"></textarea>
+      </label>
+
+      <label>회신받을 이메일 <span class="req">*</span>
+        <input type="email" name="이메일" required placeholder="you@example.com">
+      </label>
+
+      <label>연락처 (선택)
+        <input type="text" name="연락처" placeholder="휴대폰 · 위챗 · 카톡 ID 등">
+      </label>
+
+      <button type="submit" class="btn full" style="margin-top:6px;">
+        제안서 요청 보내기 →
+      </button>
+      <p class="pp">
+        제출하시면 위 정보가 info@weirdsector.co.kr로 전송됩니다.
+        제안서 회신 목적으로만 사용되며 제3자에게 공유하지 않습니다.
+      </p>
+    </form>
+  </div>
+</div>
+
+<div class="tray" id="tray">
+  <div>
+    <div class="t1">관심 채널 <b id="trayN">0</b>개 담음</div>
+    <div class="t2">한꺼번에 제안서로 받아보세요</div>
+  </div>
+  <button onclick="askProposal()">제안서 받기 →</button>
+  <button class="clr" onclick="clearTray()">비우기</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const CATS = [
+    {k:'review', l:'리뷰·신뢰', e:'⭐'},
+    {k:'commerce', l:'커머스·입점', e:'🛍️'},
+    {k:'social', l:'소셜미디어', e:'📱'},
+    {k:'influencer', l:'인플루언서', e:'🎬'},
+    {k:'ads', l:'디지털 광고', e:'📊'},
+    {k:'search', l:'검색·디스커버리', e:'🧭'},
+    {k:'content', l:'콘텐츠·PR', e:'✍️'},
+    {k:'offline', l:'오프라인·체험', e:'🏬'},
+    {k:'community', l:'커뮤니티·메신저', e:'💬'},
+    {k:'partnership', l:'제휴·앰배서더', e:'🤝'}
+  ];
+  const CL = Object.fromEntries(CATS.map(c=>[c.k,c.l]));
+  const CE = Object.fromEntries(CATS.map(c=>[c.k,c.e]));
+
+  // helper to attach optional fields
+  const CH = [
+    // review
+    {n:'화해 (Hwahae)',c:'review',e:'⭐',cost:'저',spd:'중간',use:'1,400+',badge:'BEST',trend:'이번 주 1,240명이 둘러봄',
+     d:'화장품 성분·리뷰 앱. 한국 뷰티 신뢰의 출발점.',
+     q:{w:'C-뷰티 OO 브랜드 마케터',t:'올리브영 입점 전 화해 평점 4.7이 결정적이었어요.'},
+     note:'한국 소비자 다수가 구매 전 성분·리뷰를 확인합니다. 신규 브랜드는 광고 집행 전 등록과 초기 리뷰 확보가 1순위입니다.',
+     story:{l:'브랜드 이야기',t:'중국 스킨케어 OO은 한국 진출 첫 달, 광고 집행 전에 화해 등록과 30건의 진정성 있는 리뷰 확보에만 집중했어요. 그 결과 출시 3개월 만에 무신사 뷰티에서 카테고리 12위에 진입했습니다.',w:'— 마켓인 사례 노트'}},
+    {n:'글로우픽',c:'review',e:'🏆',cost:'저',spd:'중간',use:'620+',badge:'추천',
+     d:'화장품 랭킹·리뷰 커뮤니티. 카테고리별 순위 노출.',
+     q:{w:'뷰티 PR 담당자',t:'랭킹 한 번 잡히면 검색·신뢰가 같이 따라와요.'},
+     note:'랭킹 진입 시 신뢰도와 검색 노출이 함께 오릅니다. 어워드 수상 이력은 마케팅 자산으로 재활용됩니다.'},
+    {n:'파우더룸',c:'review',e:'💋',cost:'저',spd:'느림',use:'410+',
+     d:'뷰티 커뮤니티·후기 앱. 고관여 유저 중심.',
+     note:'관여도 높은 뷰티 유저가 모여 심층 후기와 토론에 적합합니다.'},
+    {n:'네이버 쇼핑 리뷰',c:'review',e:'📝',cost:'저',spd:'빠름',use:'2,100+',badge:'BEST',
+     d:'구매 페이지 리뷰. 전환율에 직접 영향.',
+     q:{w:'D2C 운영자',t:'리뷰 30건 넘기는 순간 전환율이 두 배로 뛰었어요.'},
+     note:'리뷰 수·평점이 낮으면 유입이 많아도 전환이 무너집니다. 초기 리뷰 시딩이 중요합니다.'},
+    {n:'올리브영 리뷰',c:'review',e:'💬',cost:'저',spd:'중간',use:'880+',
+     d:'올리브영 입점 시 핵심 리뷰 자산.',
+     note:'온라인 리뷰가 오프라인 매대 성과와도 연동됩니다.'},
+    {n:'자사몰 포토리뷰',c:'review',e:'📸',cost:'저',spd:'중간',use:'1,000+',
+     d:'자사몰 내 사진 후기 적립 유도.',
+     note:'적립금·리워드로 포토리뷰를 모으면 전환과 신뢰도가 함께 개선됩니다.'},
+    {n:'맘카페 후기',c:'review',e:'👶',cost:'저',spd:'느림',use:'520+',
+     d:'맘카페 내 실사용 후기.',
+     note:'민감성·키즈 라인은 맘카페 신뢰가 특히 강력합니다.'},
+    {n:'인스타 후기 해시태그',c:'review',e:'#️⃣',cost:'저',spd:'중간',use:'1,300+',
+     d:'사용자 해시태그 후기 확산.',
+     note:'브랜드 해시태그를 정해 후기를 모으면 검색·확산에 유리합니다.'},
+    {n:'언니의파우치',c:'review',e:'💄',cost:'저',spd:'느림',use:'310+',
+     d:'뷰티 리뷰 커뮤니티. 실사용 후기 중심.',
+     note:'타겟이 명확한 커뮤니티라 마이크로 단위 입소문에 적합합니다.'},
+    {n:'유튜브 솔직리뷰',c:'review',e:'🎞️',cost:'중',spd:'중간',use:'470+',
+     d:'크리에이터의 비협찬형 리뷰 노출.',
+     note:'통제는 어렵지만 신뢰도 효과가 큽니다. 제품력이 받쳐줄 때 유리합니다.'},
+    {n:'오픈채팅 후기방',c:'review',e:'🗨️',cost:'저',spd:'느림',use:'140+',
+     d:'소비자 자생 후기 채널. 통제는 어려움.',
+     note:'직접 운영보다 모니터링·시딩 관점으로 접근하는 것이 안전합니다.'},
+    {n:'리뷰·평점 위젯',c:'review',e:'✅',cost:'저',spd:'빠름',use:'600+',
+     d:'외부 리뷰 솔루션을 자사몰에 연동.',
+     note:'리뷰 신뢰도를 시각적으로 보강해 구매 결정을 돕습니다.'},
+
+    // commerce
+    {n:'올리브영',c:'commerce',e:'🏪',cost:'고',spd:'중간',use:'960+',badge:'HOT',trend:'문의 이번 주 +38%',
+     d:'한국 H&B 1위. 오프라인+온라인 핵심 관문.',
+     q:{w:'C-뷰티 입점 매니저',t:'관문이라 다들 가고 싶어 하지만, 준비 안 되면 비용만 태워요.'},
+     note:'영향력이 크지만 입점 비용·수수료·실패 리스크도 큽니다. 온라인 검증 후 입점 협상을 권장합니다.',
+     story:{l:'경험담',t:'온라인에서 6개월 동안 평점 4.6, 월 매출 4천만원을 만들고 입점 협상에 들어간 브랜드는 매대 위치와 입점 조건에서 우대를 받았습니다.',w:'— 마켓인 사례 노트'}},
+    {n:'무신사 뷰티',c:'commerce',e:'🛒',cost:'중',spd:'중간',use:'540+',badge:'추천',
+     d:'2030 패션·뷰티 커머스. 트렌드 민감 고객.',
+     q:{w:'영뷰티 브랜드 운영자',t:'올리브영 가기 전, 무신사에서 먼저 답을 봤어요.'},
+     note:'올리브영 직행 전 반응 데이터를 모으는 검증 채널로 적합합니다.'},
+    {n:'뷰티컬리 (컬리)',c:'commerce',e:'🟣',cost:'중',spd:'중간',use:'330+',
+     d:'프리미엄 큐레이션 커머스. 고관여 고객.',
+     note:'단가가 있는 프리미엄 스킨케어에 잘 맞습니다.'},
+    {n:'시코르 (CHICOR)',c:'commerce',e:'💅',cost:'중',spd:'느림',use:'200+',
+     d:'신세계 계열 뷰티 편집숍.',
+     note:'트렌디·니치 브랜드 발굴 채널로 알려져 있습니다.'},
+    {n:'쿠팡',c:'commerce',e:'📦',cost:'중',spd:'빠름',use:'1,800+',
+     d:'최대 규모 커머스. 로켓배송 물량.',
+     note:'볼륨은 크지만 가격 경쟁이 치열합니다. 브랜딩보다 판매 채널로 봅니다.'},
+    {n:'네이버 스마트스토어',c:'commerce',e:'🟢',cost:'저',spd:'빠름',use:'2,400+',badge:'BEST',
+     d:'자사몰 대안. 네이버 검색·쇼핑 연동.',
+     q:{w:'1인 셀러',t:'개설부터 첫 주문까지 일주일이면 충분했어요.'},
+     note:'진입장벽이 낮아 초기 판매 검증에 가장 먼저 쓰기 좋습니다.'},
+    {n:'11번가',c:'commerce',e:'🔢',cost:'중',spd:'빠름',use:'900+',
+     d:'종합 오픈마켓. 프로모션·딜 강세.',
+     note:'딜·기획전 중심 트래픽이라 프로모션 구성이 중요합니다.'},
+    {n:'G마켓·옥션',c:'commerce',e:'🟨',cost:'중',spd:'빠름',use:'850+',
+     d:'종합 오픈마켓. 가격 노출형 채널.',
+     note:'가격 비교 동선이 강해 딜 구성이 성과를 좌우합니다.'},
+    {n:'SSG닷컴',c:'commerce',e:'🛍️',cost:'중',spd:'중간',use:'280+',
+     d:'신세계 계열 프리미엄 커머스.',
+     note:'프리미엄·선물 수요 고객 접점에 적합합니다.'},
+    {n:'29CM·W컨셉',c:'commerce',e:'⬛',cost:'중',spd:'느림',use:'240+',
+     d:'감도 높은 셀렉트숍. 콘텐츠형 커머스.',
+     note:'브랜드 스토리텔링이 강한 제품에 유리합니다.'},
+    {n:'에이블리·지그재그',c:'commerce',e:'👗',cost:'중',spd:'중간',use:'360+',
+     d:'2030 여성 쇼핑 앱.',
+     note:'영뷰티·트렌드 제품의 노출과 판매에 좋습니다.'},
+    {n:'다이소',c:'commerce',e:'🧴',cost:'중',spd:'빠름',use:'190+',badge:'HOT',
+     d:'가성비 뷰티 급성장 채널.',
+     note:'빠르게 크고 있으나 저가 포지셔닝과 묶일 위험이 있습니다.'},
+    {n:'면세점 입점',c:'commerce',e:'🛂',cost:'고',spd:'느림',use:'150+',
+     d:'면세 채널 입점. 외국인·관광 수요.',
+     note:'관광 수요 접점이지만 입점 장벽과 비용이 높습니다.'},
+    {n:'백화점 입점·팝업',c:'commerce',e:'🏬',cost:'고',spd:'느림',use:'120+',
+     d:'백화점 매장·팝업 입점.',
+     note:'브랜드 격을 높이지만 비용 부담이 큽니다.'},
+    {n:'카카오 선물하기',c:'commerce',e:'🎁',cost:'중',spd:'중간',use:'420+',
+     d:'선물 수요 기반 커머스.',
+     note:'기프트 패키지·세트 구성과 잘 맞습니다.'},
+
+    // social
+    {n:'인스타그램',c:'social',e:'📷',cost:'중',spd:'중간',use:'2,600+',badge:'BEST',
+     d:'뷰티 비주얼 마케팅의 중심 채널.',
+     q:{w:'영뷰티 브랜드 디렉터',t:'한국 뷰티에서 인스타 없이는 출발이 안 돼요.'},
+     note:'브랜드 계정+인플루언서+광고가 함께 돌 때 효과가 큽니다.'},
+    {n:'인스타 릴스',c:'social',e:'🎬',cost:'중',spd:'빠름',use:'1,400+',badge:'HOT',
+     d:'인스타 숏폼. 비팔로워 도달 확장.',
+     note:'릴스는 신규 인지에 강해 브랜드 발견 단계에 효과적입니다.'},
+    {n:'유튜브',c:'social',e:'▶️',cost:'고',spd:'느림',use:'1,500+',
+     d:'롱폼 리뷰·튜토리얼. 깊은 설득력.',
+     note:'제작비 부담이 있어 인지도가 어느 정도 쌓인 뒤 권장합니다.'},
+    {n:'유튜브 쇼츠',c:'social',e:'🩳',cost:'중',spd:'빠름',use:'980+',badge:'HOT',
+     d:'유튜브 숏폼. 빠른 도달.',
+     note:'적은 제작비로 도달을 빠르게 키울 수 있습니다.'},
+    {n:'틱톡',c:'social',e:'🎵',cost:'중',spd:'빠름',use:'1,100+',
+     d:'숏폼 바이럴. 빠른 인지 확산.',
+     note:'챌린지·트렌드 사운드와 결합하면 폭발력이 큽니다.'},
+    {n:'네이버 블로그',c:'social',e:'📓',cost:'저',spd:'느림',use:'1,900+',
+     d:'검색 노출의 거점. 체험단 콘텐츠 축적.',
+     note:'한국 검색 동선상 블로그 후기는 여전히 중요합니다.'},
+    {n:'네이버 클립',c:'social',e:'📎',cost:'저',spd:'빠름',use:'320+',badge:'NEW',
+     d:'네이버 숏폼. 검색·쇼핑 연동.',
+     note:'네이버 생태계와 이어지는 신생 숏폼 채널입니다.'},
+    {n:'스레드 (Threads)',c:'social',e:'🧵',cost:'저',spd:'중간',use:'280+',badge:'NEW',
+     d:'텍스트 기반 신생 채널.',
+     note:'경쟁이 적어 초기 선점 이점이 있을 수 있습니다.'},
+    {n:'X (트위터)',c:'social',e:'✖️',cost:'저',spd:'중간',use:'360+',
+     d:'실시간·이슈 확산 채널.',
+     note:'팬덤·이슈성 바이럴에 강합니다.'},
+    {n:'페이스북',c:'social',e:'🔵',cost:'중',spd:'중간',use:'730+',
+     d:'유기적 도달은 줄었으나 광고 타겟팅 유효.',
+     note:'30대 이상 타겟과 광고 집행에 활용도가 있습니다.'},
+    {n:'핀터레스트',c:'social',e:'📌',cost:'저',spd:'느림',use:'150+',
+     d:'비주얼 탐색 플랫폼.',
+     note:'룩·튜토리얼 비주얼 아카이브 구축에 적합합니다.'},
+    {n:'치지직·스트리밍',c:'social',e:'🎮',cost:'중',spd:'중간',use:'110+',
+     d:'라이브 스트리밍 협찬·노출.',
+     note:'스트리머 팬덤을 통한 노출이 가능합니다.'},
+
+    // influencer
+    {n:'메가 인플루언서',c:'influencer',e:'🌟',cost:'고',spd:'빠름',use:'480+',
+     d:'대규모 인지. 단기 화제성, 고비용.',
+     note:'전환 효율은 낮을 수 있어 인지 부스팅 목적에 적합합니다.'},
+    {n:'매크로 인플루언서',c:'influencer',e:'✴️',cost:'고',spd:'중간',use:'520+',
+     d:'10만~50만급. 인지와 신뢰의 균형.',
+     note:'카테고리 영향력자를 확보하는 데 적합합니다.'},
+    {n:'마이크로 인플루언서',c:'influencer',e:'✨',cost:'중',spd:'중간',use:'1,300+',badge:'BEST',
+     d:'신뢰·전환 효율이 높은 핵심 그룹.',
+     q:{w:'스킨케어 브랜드 마케터',t:'메가 한 명 대신 마이크로 15명이 답이었어요.'},
+     note:'다수에 분산 집행하면 후기 자산과 전환을 함께 얻습니다.',
+     story:{l:'경험담',t:'예산 1,200만원을 메가 1명에 태우는 대신 마이크로 14명에 분산한 브랜드는 같은 기간 매출이 2.3배 나왔습니다. 후기 콘텐츠도 14배 쌓였고요.',w:'— 마켓인 사례 노트'}},
+    {n:'나노 인플루언서',c:'influencer',e:'🔹',cost:'저',spd:'중간',use:'1,600+',badge:'추천',
+     d:'1만 이하. 가성비·진정성 강점.',
+     note:'비용 효율이 높고 진솔한 후기 콘텐츠에 강합니다.'},
+    {n:'유튜브 뷰티 크리에이터',c:'influencer',e:'🎥',cost:'고',spd:'느림',use:'560+',
+     d:'심층 리뷰·튜토리얼. 설득력 높음.',
+     note:'성분·효능 설명이 필요한 스킨케어에 특히 효과적입니다.'},
+    {n:'틱톡 크리에이터',c:'influencer',e:'💃',cost:'중',spd:'빠름',use:'640+',
+     d:'숏폼 챌린지·바이럴 콘텐츠.',
+     note:'트렌드 주기가 빨라 빠른 실행이 관건입니다.'},
+    {n:'인스타 릴스 크리에이터',c:'influencer',e:'🎞️',cost:'중',spd:'빠름',use:'720+',
+     d:'릴스 전문 크리에이터.',
+     note:'짧은 후킹 콘텐츠로 도달을 키웁니다.'},
+    {n:'버추얼 인플루언서',c:'influencer',e:'🤖',cost:'고',spd:'중간',use:'60+',badge:'NEW',
+     d:'AI·가상 인플루언서.',
+     note:'통제·일관성은 좋으나 제작비가 큽니다.'},
+    {n:'뷰티 에디터·전문가',c:'influencer',e:'👩‍🔬',cost:'중',spd:'느림',use:'220+',
+     d:'권위형 콘텐츠. 전문성 신뢰.',
+     note:'더마·기능성 포지셔닝과 잘 어울립니다.'},
+    {n:'의사·약사 인플루언서',c:'influencer',e:'🩺',cost:'고',spd:'느림',use:'130+',
+     d:'전문가 신뢰 기반 콘텐츠.',
+     note:'더마 코스메틱의 신뢰 보증에 강력합니다.'},
+    {n:'인플루언서 매칭 플랫폼',c:'influencer',e:'🔗',cost:'중',spd:'중간',use:'790+',
+     d:'캠페인 대행·인플루언서 매칭 서비스.',
+     note:'직접 컨택이 어려운 초기엔 매칭 플랫폼이 효율적입니다.'},
+    {n:'체험단 플랫폼',c:'influencer',e:'🎀',cost:'저',spd:'중간',use:'1,000+',
+     d:'마이크로 리뷰를 대량으로 확보.',
+     note:'리뷰 수량 확보엔 좋지만 콘텐츠 품질은 관리가 필요합니다.'},
+    {n:'인플루언서 공동구매',c:'influencer',e:'🛒',cost:'중',spd:'빠름',use:'430+',badge:'HOT',
+     d:'인플루언서 주도 공동구매.',
+     note:'신뢰 기반의 단기 매출 전환에 강합니다.'},
+
+    // ads
+    {n:'네이버 검색광고',c:'ads',e:'🔎',cost:'중',spd:'빠름',use:'2,000+',
+     d:'구매 의도가 있는 검색 트래픽을 잡음.',
+     note:'브랜드 키워드 방어와 일반 키워드 확장을 구분해 운영합니다.'},
+    {n:'네이버 쇼핑검색광고',c:'ads',e:'🛍️',cost:'중',spd:'빠름',use:'1,400+',
+     d:'쇼핑 결과 상단 노출. 커머스 직결.',
+     note:'스마트스토어와 함께 쓰면 전환 동선이 짧아집니다.'},
+    {n:'네이버 브랜드검색',c:'ads',e:'🔠',cost:'중',spd:'중간',use:'380+',
+     d:'브랜드명 검색 시 상단 브랜드 영역.',
+     note:'브랜드 인지가 생긴 뒤 검색 경험을 장악하는 데 씁니다.'},
+    {n:'네이버 GFA',c:'ads',e:'🖼️',cost:'중',spd:'중간',use:'620+',
+     d:'성과형 디스플레이 광고.',
+     note:'네이버 지면 전반에 타겟 디스플레이를 노출합니다.'},
+    {n:'카카오 비즈보드',c:'ads',e:'💛',cost:'중',spd:'빠름',use:'740+',badge:'HOT',
+     d:'카카오톡 채팅탭 상단 배너.',
+     note:'압도적 도달의 톡 지면 광고로 인지 확장에 강합니다.'},
+    {n:'카카오모먼트',c:'ads',e:'🟡',cost:'중',spd:'중간',use:'680+',
+     d:'카카오·다음 지면 타겟 광고.',
+     note:'카카오톡 채널과 연계해 CRM까지 잇는 설계가 가능합니다.'},
+    {n:'메타 광고',c:'ads',e:'📘',cost:'중',spd:'중간',use:'1,600+',
+     d:'인스타·페북 정교한 타겟팅 광고.',
+     note:'관심사·리타겟팅 조합으로 퍼포먼스 효율을 냅니다.'},
+    {n:'구글 광고',c:'ads',e:'🔴',cost:'고',spd:'중간',use:'900+',
+     d:'검색·디스플레이 광범위 도달.',
+     note:'인지 확장에 적합하며 소재 제작비를 고려해야 합니다.'},
+    {n:'유튜브 광고',c:'ads',e:'📺',cost:'고',spd:'중간',use:'820+',
+     d:'영상 광고. 브랜딩·도달 중심.',
+     note:'도달에 강하나 영상 소재 준비가 필요합니다.'},
+    {n:'틱톡 광고',c:'ads',e:'⚫',cost:'중',spd:'빠름',use:'520+',
+     d:'숏폼 퍼포먼스 광고.',
+     note:'네이티브한 소재일수록 성과가 좋습니다.'},
+    {n:'당근 광고',c:'ads',e:'🥕',cost:'저',spd:'중간',use:'260+',
+     d:'지역 기반 타겟 광고.',
+     note:'오프라인 매장·팝업 연계 시 지역 타겟이 유용합니다.'},
+    {n:'리타겟팅 광고',c:'ads',e:'🔁',cost:'저',spd:'빠름',use:'1,100+',badge:'추천',
+     d:'이탈한 방문 고객을 다시 불러옴.',
+     q:{w:'퍼포먼스 마케터',t:'전환 직전 단계의 ROAS가 항상 가장 좋아요.'},
+     note:'전환 직전 단계의 효율이 가장 좋은 광고 유형입니다.'},
+    {n:'앱 푸시·인앱 광고',c:'ads',e:'📲',cost:'저',spd:'빠름',use:'340+',
+     d:'앱 기반 알림·지면 광고.',
+     note:'자사 앱·제휴 앱 사용자의 재방문 유도에 활용합니다.'},
+
+    // search
+    {n:'네이버 SEO',c:'search',e:'🧭',cost:'저',spd:'느림',use:'1,100+',badge:'추천',
+     d:'네이버 통합검색 노출 최적화.',
+     note:'한국 검색은 네이버 비중이 커 통합검색 노출이 중요합니다.'},
+    {n:'구글 SEO',c:'search',e:'🌐',cost:'저',spd:'느림',use:'700+',
+     d:'구글 검색 노출 최적화.',
+     note:'정보 탐색형·글로벌 키워드에서 효과적입니다.'},
+    {n:'네이버 플레이스',c:'search',e:'📍',cost:'저',spd:'중간',use:'480+',
+     d:'지도·플레이스 노출.',
+     note:'오프라인 매장·팝업이 있을 때 가치가 큽니다.'},
+    {n:'네이버 지식iN',c:'search',e:'💡',cost:'저',spd:'느림',use:'320+',
+     d:'질문·답변 검색 노출.',
+     note:'정보 탐색 동선에서 자연스러운 노출이 가능합니다.'},
+    {n:'생성형 AI 검색 노출 (GEO)',c:'search',e:'🤖',cost:'저',spd:'느림',use:'90+',badge:'NEW',
+     d:'AI 답변에 브랜드가 인용되도록 최적화.',
+     q:{w:'2026 트렌드',t:'AI가 답하는 시대에는 답에 들어가는 게 광고예요.'},
+     note:'AI 검색 사용이 늘며 새롭게 떠오르는 노출 경로입니다.'},
+    {n:'네이버 인플루언서 검색',c:'search',e:'🔍',cost:'저',spd:'중간',use:'360+',
+     d:'인플루언서 검색 탭 콘텐츠 노출.',
+     note:'인플루언서의 검색 노출 콘텐츠를 활용하는 방식입니다.'},
+    {n:'쇼핑 검색 최적화',c:'search',e:'🛒',cost:'저',spd:'중간',use:'540+',
+     d:'쇼핑 검색 결과 상위 노출 최적화.',
+     note:'상품명·태그·리뷰가 노출 순위를 좌우합니다.'},
+    {n:'앱스토어 최적화 (ASO)',c:'search',e:'📱',cost:'저',spd:'느림',use:'80+',
+     d:'앱 보유 시 스토어 노출 최적화.',
+     note:'자사 앱이 있을 때 다운로드 유입을 키웁니다.'},
+
+    // content
+    {n:'보도자료·언론 PR',c:'content',e:'📰',cost:'중',spd:'중간',use:'430+',
+     d:'언론 노출로 공신력 확보.',
+     note:'런칭·투자·콜라보 등 뉴스 가치가 있을 때 효과가 큽니다.'},
+    {n:'브랜디드 콘텐츠',c:'content',e:'🎨',cost:'고',spd:'느림',use:'290+',
+     d:'매체와 협업해 기획한 콘텐츠.',
+     note:'브랜드 톤을 깊게 전달할 수 있으나 비용이 큽니다.'},
+    {n:'블로그 체험단',c:'content',e:'📗',cost:'저',spd:'중간',use:'1,500+',
+     d:'검색 노출용 후기를 대량 생산.',
+     note:'검색 동선 보강엔 좋지만 과하면 신뢰도가 떨어집니다.'},
+    {n:'자체 콘텐츠 채널',c:'content',e:'🏷️',cost:'중',spd:'느림',use:'820+',
+     d:'브랜드가 직접 운영하는 장기 자산.',
+     note:'단기 성과는 약하지만 복리로 쌓이는 유일한 자산입니다.'},
+    {n:'뉴스레터·이메일',c:'content',e:'✉️',cost:'저',spd:'중간',use:'610+',
+     d:'재구매·관계 유지 채널.',
+     note:'신규 획득보다 기존 고객 LTV를 올리는 데 강합니다.'},
+    {n:'카카오 알림톡·친구톡',c:'content',e:'💬',cost:'저',spd:'빠름',use:'720+',
+     d:'메시지 기반 재방문·재구매 유도.',
+     note:'구매·배송 알림에 마케팅 메시지를 자연스럽게 얹습니다.'},
+    {n:'버티컬 매거진',c:'content',e:'📔',cost:'중',spd:'느림',use:'180+',
+     d:'뷰티 전문 매체 노출.',
+     note:'타겟 정확도가 높아 권위 포지셔닝에 유리합니다.'},
+    {n:'브랜드 웹예능·웹드라마',c:'content',e:'🎬',cost:'고',spd:'느림',use:'70+',
+     d:'브랜드 주도 영상 콘텐츠.',
+     note:'화제성은 크나 제작 리스크와 비용이 큽니다.'},
+    {n:'카드뉴스·인포그래픽',c:'content',e:'🗞️',cost:'저',spd:'중간',use:'540+',
+     d:'정보형 비주얼 콘텐츠.',
+     note:'성분·효능을 쉽게 전달하는 데 적합합니다.'},
+    {n:'숏폼 콘텐츠 제작',c:'content',e:'🎞️',cost:'중',spd:'빠름',use:'880+',badge:'HOT',
+     d:'릴스·쇼츠·틱톡용 소재 제작.',
+     note:'채널을 가리지 않는 숏폼 소재 확보가 핵심입니다.'},
+
+    // offline
+    {n:'팝업스토어',c:'offline',e:'🎪',cost:'고',spd:'빠름',use:'350+',badge:'HOT',
+     d:'경험 마케팅·화제성. SNS 확산 유발.',
+     q:{w:'팝업 운영 PD',t:'2주 팝업이 6개월치 SNS 콘텐츠를 만들어요.'},
+     note:'오프라인 경험이 온라인 콘텐츠로 재생산되는 구조를 설계해야 합니다.'},
+    {n:'플래그십 스토어',c:'offline',e:'🏛️',cost:'고',spd:'느림',use:'60+',
+     d:'브랜드 단독 매장. 세계관 전달.',
+     note:'브랜드 경험을 보여주나 운영비 부담이 큽니다.'},
+    {n:'올리브영 매대·기획전',c:'offline',e:'🪧',cost:'고',spd:'중간',use:'470+',
+     d:'오프라인 매대 노출·기획전.',
+     note:'입점 이후 노출 위치가 실제 판매를 좌우합니다.'},
+    {n:'옥외광고 (OOH)',c:'offline',e:'🚏',cost:'고',spd:'중간',use:'210+',
+     d:'빌보드·버스·옥외 노출.',
+     note:'인지 도달은 크나 효과 측정이 어렵습니다.'},
+    {n:'지하철·교통 광고',c:'offline',e:'🚇',cost:'중',spd:'중간',use:'240+',
+     d:'지하철·역사 광고.',
+     note:'특정 상권·타겟 동선에 집중 노출이 가능합니다.'},
+    {n:'디지털 사이니지 (DOOH)',c:'offline',e:'📺',cost:'중',spd:'중간',use:'130+',
+     d:'디지털 옥외 화면 광고.',
+     note:'시간대·위치별 타겟 노출이 가능합니다.'},
+    {n:'박람회·전시',c:'offline',e:'🎟️',cost:'중',spd:'느림',use:'240+',
+     d:'B2B·바이어 접점 확보.',
+     note:'유통 파트너·바이어를 만나는 데 적합합니다.'},
+    {n:'샘플링·시딩',c:'offline',e:'🧪',cost:'중',spd:'중간',use:'690+',
+     d:'체험 기반 입소문 유도.',
+     note:'스킨케어는 직접 발라본 경험이 구매로 이어집니다.'},
+    {n:'헬스&뷰티 페어',c:'offline',e:'🎈',cost:'중',spd:'중간',use:'150+',
+     d:'소비자 직접 접점 이벤트.',
+     note:'신제품 반응을 빠르게 수집할 수 있습니다.'},
+    {n:'원데이 클래스·뷰티 클래스',c:'offline',e:'🎓',cost:'중',spd:'느림',use:'90+',
+     d:'체험형 클래스 운영.',
+     note:'고관여 고객과 깊은 접점을 만듭니다.'},
+    {n:'살롱·호텔 비치',c:'offline',e:'🛎️',cost:'중',spd:'느림',use:'70+',
+     d:'타겟 공간에 제품을 비치·시딩.',
+     note:'프리미엄 포지셔닝과 접점 신뢰를 동시에 얻습니다.'},
+
+    // community
+    {n:'카카오톡 채널',c:'community',e:'💛',cost:'저',spd:'중간',use:'1,200+',badge:'BEST',
+     d:'고객 CRM·재구매 알림 채널.',
+     note:'한국 고객 관계 관리의 기본 채널입니다.'},
+    {n:'네이버 카페',c:'community',e:'🟢',cost:'저',spd:'느림',use:'540+',
+     d:'관심사 커뮤니티 침투.',
+     note:'직접 광고보다 자연스러운 정보 제공이 효과적입니다.'},
+    {n:'맘카페',c:'community',e:'👶',cost:'저',spd:'느림',use:'480+',
+     d:'육아·생활 커뮤니티.',
+     note:'민감성·키즈 라인의 신뢰 확보에 강력합니다.'},
+    {n:'네이버 밴드',c:'community',e:'🟩',cost:'저',spd:'느림',use:'130+',
+     d:'모임·연령 타겟 커뮤니티.',
+     note:'중장년 타겟 접근에 유효합니다.'},
+    {n:'당근',c:'community',e:'🥕',cost:'저',spd:'중간',use:'310+',
+     d:'동네 기반 로컬 마케팅.',
+     note:'오프라인 매장이 있을 때 가치가 커집니다.'},
+    {n:'오늘의집',c:'community',e:'🏠',cost:'중',spd:'중간',use:'170+',
+     d:'라이프스타일 커뮤니티 커머스.',
+     note:'뷰티는 라이프스타일 콘텐츠와 묶일 때 노출됩니다.'},
+    {n:'카카오 오픈채팅',c:'community',e:'🗨️',cost:'저',spd:'중간',use:'200+',
+     d:'관심사 오픈채팅방 운영.',
+     note:'팬·VIP 고객 소통 공간으로 운영할 수 있습니다.'},
+    {n:'인스타 브로드캐스트 채널',c:'community',e:'📡',cost:'저',spd:'빠름',use:'260+',badge:'NEW',
+     d:'인스타 1:다 메시지 채널.',
+     note:'팔로워에게 직접 소식을 전하는 채널입니다.'},
+    {n:'온라인 커뮤니티',c:'community',e:'🌐',cost:'저',spd:'느림',use:'200+',
+     d:'더쿠·디시 등 자생 입소문 공간.',
+     note:'통제가 어렵고 역풍 위험이 있어 신중한 접근이 필요합니다.'},
+    {n:'자체 멤버십·앱',c:'community',e:'📱',cost:'중',spd:'느림',use:'240+',
+     d:'브랜드 멤버십·앱 운영.',
+     note:'충성 고객 LTV를 키우는 장기 채널입니다.'},
+
+    // partnership
+    {n:'브랜드 콜라보',c:'partnership',e:'🤝',cost:'중',spd:'중간',use:'380+',
+     d:'다른 브랜드와 교차 고객 확보.',
+     note:'고객층이 겹치되 경쟁하지 않는 파트너 선정이 핵심입니다.'},
+    {n:'브랜드 앰배서더',c:'partnership',e:'👤',cost:'고',spd:'느림',use:'260+',
+     d:'장기 대표 모델 계약.',
+     note:'단발 협찬보다 일관된 브랜드 이미지를 쌓습니다.'},
+    {n:'연예인 모델·셀럽',c:'partnership',e:'🌠',cost:'고',spd:'빠름',use:'180+',
+     d:'셀럽 기용으로 인지 확보.',
+     note:'강한 인지를 주지만 비용·리스크가 큽니다.'},
+    {n:'PPL·드라마 협찬',c:'partnership',e:'🎬',cost:'고',spd:'중간',use:'140+',badge:'추천',
+     d:'콘텐츠 내 자연 노출.',
+     q:{w:'K-콘텐츠 협찬 담당',t:'드라마 한 신 노출이 동남아 진출 발판이 됐어요.'},
+     note:'K-콘텐츠 협찬은 외국인 인지에도 영향을 줍니다.'},
+    {n:'구독박스 입점',c:'partnership',e:'📮',cost:'중',spd:'중간',use:'190+',
+     d:'체험 유통 채널.',
+     note:'신제품을 타겟 고객에게 체험시키는 데 효율적입니다.'},
+    {n:'어필리에이트',c:'partnership',e:'💸',cost:'저',spd:'중간',use:'470+',
+     d:'성과형 제휴 마케팅.',
+     note:'판매가 일어날 때만 비용이 발생해 리스크가 낮습니다.'},
+    {n:'라이브커머스',c:'partnership',e:'📡',cost:'중',spd:'빠름',use:'720+',badge:'HOT',
+     d:'실시간 판매 방송.',
+     note:'쇼호스트·할인 구성이 매출을 크게 좌우합니다.'},
+    {n:'멤버십·통신/카드 제휴',c:'partnership',e:'💳',cost:'중',spd:'느림',use:'110+',
+     d:'제휴사 혜택·채널에 노출.',
+     note:'대규모 회원 기반에 노출되나 협상 장벽이 있습니다.'},
+    {n:'대학생 서포터즈',c:'partnership',e:'🎓',cost:'저',spd:'느림',use:'230+',
+     d:'서포터즈·앰배서더 운영.',
+     note:'캠퍼스 타겟과 콘텐츠를 동시에 확보합니다.'},
+    {n:'기업 복지몰 입점',c:'partnership',e:'🏢',cost:'중',spd:'느림',use:'90+',
+     d:'임직원몰·복지 채널 입점.',
+     note:'안정적인 B2B2C 판로가 됩니다.'},
+    {n:'크라우드펀딩',c:'partnership',e:'🚀',cost:'중',spd:'중간',use:'160+',
+     d:'와디즈·텀블벅 펀딩.',
+     note:'신제품 검증과 초기 팬 확보를 함께 할 수 있습니다.'},
+    {n:'어메니티 제휴',c:'partnership',e:'🏨',cost:'중',spd:'느림',use:'70+',
+     d:'호텔·살롱 어메니티로 노출.',
+     note:'고급 접점에서 브랜드 경험을 심을 수 있습니다.'}
+  ];
+
+  // mood collections (channel name lists)
+  // photo-style background: 외부 이미지(있으면 최상단) + 라이팅·비네팅 그라데이션
+  // 이미지가 깨지면 아래 그라데이션이 자연스러운 폴백
+  function bg(c1,c2,img,img2){
+    const layers = [];
+    if(img) layers.push(`url('${img}')`);
+    if(img2) layers.push(`url('${img2}')`);
+    // 사진이 있을 땐 오버레이를 옅게, 폴백 시엔 그라데이션이 충분히 보이도록
+    layers.push(`radial-gradient(circle at 28% 22%, rgba(255,255,255,.14), transparent 55%)`);
+    layers.push(`radial-gradient(circle at 78% 88%, rgba(0,0,0,.18), transparent 60%)`);
+    layers.push(`linear-gradient(135deg, ${c1}, ${c2})`);
+    return layers.join(', ');
+  }
+  // 이미지 호스트 이중화: 1순위 Picsum(seed 기반은 항상 작동),
+  // 2순위 LoremFlickr(키워드 기반 백업). 둘 다 막히면 그라데이션 폴백.
+  const P = (seed) => `https://picsum.photos/seed/${seed}/600/600`;
+  const F = (kw) => `https://loremflickr.com/600/600/${kw}`;
+  const MOODS = [
+    {k:'first', e:'🌱', n:'한국 첫 진출이라면',
+     tag:'기본 코스', g:bg('#5FA968','#A8D3A2', P('mkin-fresh-green'), F('nature,green')),
+     rating:'4.9', count:'1,840', brands:'1,250', award:null,
+     names:['화해 (Hwahae)','네이버 스마트스토어','인스타그램','마이크로 인플루언서','올리브영 리뷰','카카오톡 채널','글로우픽']},
+    {k:'cheap', e:'💰', n:'예산이 적어도 시작 가능',
+     tag:'가성비', g:bg('#D9824F','#F2B484', P('mkin-warm-craft'), F('craft,handmade')),
+     rating:'4.8', count:'1,420', brands:'980', award:null,
+     names:['나노 인플루언서','네이버 SEO','어필리에이트','블로그 체험단','인스타 후기 해시태그','네이버 스마트스토어','당근 광고','자사몰 포토리뷰']},
+    {k:'hot', e:'🔥', n:'지금 가장 뜨거운 채널',
+     tag:'트렌드 2026', g:bg('#D24E2F','#E8835C', P('mkin-fire-trend'), F('neon,vibrant')),
+     rating:'4.7', count:'980', brands:'720', award:'HOT',
+     names:['유튜브 쇼츠','틱톡','생성형 AI 검색 노출 (GEO)','다이소','네이버 클립','카카오 비즈보드','인스타 릴스','팝업스토어']},
+    {k:'beauty', e:'💄', n:'C-뷰티가 성공한 조합',
+     tag:'C-뷰티 추천', g:bg('#C85877','#EFA0B5', P('mkin-beauty-rose'), F('cosmetics,pink')),
+     rating:'5.0', count:'640', brands:'460', award:'BEST',
+     names:['화해 (Hwahae)','글로우픽','올리브영','인스타 릴스','의사·약사 인플루언서','뷰티컬리 (컬리)','마이크로 인플루언서','파우더룸']},
+    {k:'speed', e:'⚡', n:'빠른 매출이 필요할 때',
+     tag:'스피드', g:bg('#5F69C2','#A7B0DE', P('mkin-speed-blue'), F('lightning,blue')),
+     rating:'4.6', count:'520', brands:'380', award:null,
+     names:['라이브커머스','인플루언서 공동구매','리타겟팅 광고','네이버 쇼핑검색광고','쿠팡','카카오 알림톡·친구톡']},
+    {k:'brand', e:'✨', n:'브랜드를 깊게 알리고 싶을 때',
+     tag:'장기 빌드', g:bg('#82568F','#C0A6CC', P('mkin-brand-luxe'), F('luxury,perfume')),
+     rating:'4.8', count:'310', brands:'220', award:null,
+     names:['자체 콘텐츠 채널','유튜브','브랜디드 콘텐츠','버티컬 매거진','플래그십 스토어','브랜드 앰배서더']}
+  ];
+  const POPULAR_NAMES = ['화해 (Hwahae)','인스타그램','올리브영','마이크로 인플루언서','네이버 스마트스토어'];
+
+  let activeMood = null;
+  let query = '';
+  const tray = new Set(); // indices of saved channels
+
+  function buildMoods(){
+    document.getElementById('moods').innerHTML = MOODS.map(m=>`
+      <div class="mood" data-k="${m.k}">
+        <div class="hero">
+          <div class="photo" style="background-image:${m.g};"></div>
+          <div class="vignette"></div>
+          ${m.award?`<div class="award">${m.award}<br>2026</div>`:''}
+          <button class="heart-m" onclick="event.stopPropagation();this.classList.toggle('on');this.textContent=this.classList.contains('on')?'❤':'♡';" aria-label="찜">♡</button>
+        </div>
+        <div class="info">
+          <span class="loc">${m.e} ${m.tag}</span>
+          <div class="nm">${m.n}</div>
+          <div class="rating">${m.rating} <b class="dots">●●●●●</b> <span class="cnt">(${m.count})</span></div>
+          <div class="price">추천 브랜드 <b>${m.brands}+</b> · ${m.names.length}개 채널</div>
+        </div>
+      </div>`).join('');
+    document.querySelectorAll('.mood').forEach(el=>{
+      el.onclick=()=>{
+        const k = el.dataset.k;
+        if(activeMood===k){activeMood=null;}
+        else{activeMood=k;}
+        document.querySelectorAll('.mood').forEach(x=>x.classList.toggle('on', x.dataset.k===activeMood));
+        document.getElementById('clearmood').style.display = activeMood?'inline':'none';
+        render();
+        if(activeMood){
+          setTimeout(()=>{
+            document.getElementById('content').scrollIntoView({behavior:'smooth',block:'start'});
+          }, 80);
+        }
+      };
+    });
+  }
+  function scrollMoods(dir){
+    const row = document.getElementById('moods');
+    const card = row.querySelector('.mood');
+    const step = card ? card.offsetWidth + 14 : 300;
+    row.scrollBy({left: dir*step*2, behavior:'smooth'});
+  }
+
+  function buildCats(){
+    const counts = {};
+    CH.forEach(x=>counts[x.c]=(counts[x.c]||0)+1);
+    let html = `<div class="catchip" data-k="all">↑ 위로</div>`;
+    CATS.forEach(c=>{
+      html += `<div class="catchip" data-k="${c.k}">${c.e} ${c.l} <span class="cnt">${counts[c.k]||0}</span></div>`;
+    });
+    document.getElementById('cats').innerHTML = html;
+    document.querySelectorAll('.catchip').forEach(ch=>{
+      ch.onclick=()=>{
+        const k = ch.dataset.k;
+        if(k==='all'){
+          window.scrollTo({top:0,behavior:'smooth'});
+          return;
+        }
+        // clear mood/search to ensure section exists
+        const needsRender = activeMood || query.trim();
+        if(needsRender){
+          activeMood = null; query = '';
+          document.getElementById('q').value = '';
+          document.querySelectorAll('.mood').forEach(x=>x.classList.remove('on'));
+          document.getElementById('clearmood').style.display='none';
+          render();
+        }
+        setTimeout(()=>{
+          const sec = document.getElementById('cat-'+k);
+          if(sec) sec.scrollIntoView({behavior:'smooth',block:'start'});
+        }, needsRender?80:0);
+      };
+    });
+  }
+
+  function channelCardHTML(x){
+    const i = CH.indexOf(x);
+    const saved = tray.has(i);
+    return `
+      <div class="chcard" data-i="${i}">
+        ${x.badge?`<span class="badge ${x.badge}">${x.badge}</span>`:''}
+        <button class="heart ${saved?'on':''}" data-i="${i}" onclick="event.stopPropagation();toggleSave(${i})">${saved?'❤':'♡'}</button>
+        <div class="top">
+          <div class="em">${x.e}</div>
+          <div>
+            <div class="nm">${x.n}</div>
+            <div class="ct">${CE[x.c]} ${CL[x.c]}</div>
+          </div>
+        </div>
+        <div class="ds">${x.d}</div>
+        ${x.q?`<div class="cq">"${x.q.t}" <b>— ${x.q.w}</b></div>`:''}
+        <div class="meta">
+          <span class="mb cost-${x.cost}">비용 ${x.cost}</span>
+          <span class="mb">효과 ${x.spd}</span>
+          <span class="mb">진출 브랜드 ${x.use}</span>
+        </div>
+        ${x.trend?`<div class="trending">📈 <b>${x.trend}</b></div>`:''}
+      </div>`;
+  }
+  function bindCardClicks(){
+    document.querySelectorAll('.chcard').forEach(card=>{
+      card.onclick = ()=>openModal(+card.dataset.i);
+    });
+  }
+
+  function renderPopular(){
+    const items = POPULAR_NAMES.map(n=>CH.find(c=>c.n===n)).filter(Boolean);
+    document.getElementById('popular').innerHTML = items.map(channelCardHTML).join('');
+    document.querySelectorAll('#popular .chcard').forEach(card=>{
+      card.onclick = ()=>openModal(+card.dataset.i);
+    });
+  }
+
+  function render(){
+    const q = query.trim().toLowerCase();
+    const hasSearch = !!q;
+    const hasMood = !!activeMood;
+
+    document.getElementById('popSection').style.display = (hasSearch||hasMood) ? 'none' : 'block';
+    document.getElementById('moodSection').style.display = hasSearch ? 'none' : 'block';
+    document.getElementById('catnav').style.display = hasSearch ? 'none' : 'block';
+
+    const content = document.getElementById('content');
+    const empty = document.getElementById('empty');
+
+    if(hasSearch){
+      const list = CH.filter(x=>
+        x.n.toLowerCase().includes(q) ||
+        x.d.toLowerCase().includes(q) ||
+        CL[x.c].toLowerCase().includes(q)
+      );
+      if(list.length===0){
+        content.innerHTML = '';
+        empty.style.display = 'block';
+      } else {
+        empty.style.display = 'none';
+        content.innerHTML = `<div class="grid">${list.map(channelCardHTML).join('')}</div>`;
+      }
+      document.querySelector('.countline span').innerHTML =
+        `검색 결과 <b>${list.length}</b>개 채널 · "${query}"`;
+    } else if(hasMood){
+      const m = MOODS.find(x=>x.k===activeMood);
+      const set = new Set(m.names);
+      const list = CH.filter(x=>set.has(x.n));
+      content.innerHTML = `
+        <div class="catblock">
+          <h2><span class="e">${m.e}</span> ${m.n} <span class="c">${list.length}개 채널</span></h2>
+          <div class="grid">${list.map(channelCardHTML).join('')}</div>
+        </div>`;
+      empty.style.display = 'none';
+      document.querySelector('.countline span').innerHTML =
+        `${m.n} — <b>${list.length}</b>개 채널`;
+    } else {
+      let html = '';
+      CATS.forEach(c=>{
+        const list = CH.filter(x=>x.c===c.k);
+        html += `
+          <div class="catblock" id="cat-${c.k}">
+            <h2><span class="e">${c.e}</span> ${c.l} <span class="c">${list.length}개 채널</span></h2>
+            <div class="grid">${list.map(channelCardHTML).join('')}</div>
+          </div>`;
+      });
+      content.innerHTML = html;
+      empty.style.display = 'none';
+      document.querySelector('.countline span').innerHTML =
+        `전체 <b>${CH.length}</b>개 채널 · <b>${CATS.length}</b>개 카테고리`;
+    }
+    bindCardClicks();
+  }
+
+  function openModal(i){
+    const x = CH[i];
+    const saved = tray.has(i);
+    document.getElementById('modalbox').innerHTML = `
+      <button class="x" onclick="closeModal()">✕</button>
+      <div class="mhead">
+        <div class="mem">${x.e}</div>
+        <div>
+          <div class="mcat">${CE[x.c]} ${CL[x.c]}${x.badge?`  ·  <span style="color:${x.badge==='HOT'?'var(--hot)':x.badge==='NEW'?'var(--good)':x.badge==='BEST'?'var(--gold)':'var(--rose)'};">${x.badge}</span>`:''}</div>
+          <h2>${x.n}</h2>
+        </div>
+      </div>
+      <p style="color:var(--ink-soft);font-size:14px;">${x.d}</p>
+      <div class="mrow">
+        <div class="mstat"><div class="ml">비용대</div><div class="mv">${x.cost}</div></div>
+        <div class="mstat"><div class="ml">효과 속도</div><div class="mv">${x.spd}</div></div>
+        <div class="mstat"><div class="ml">진출 브랜드</div><div class="mv">${x.use}</div></div>
+      </div>
+      <div class="mnote"><b>이 채널 메모.</b> ${x.note}</div>
+      ${x.story?`<div class="mstory"><div class="sl">${x.story.l}</div><div class="st">"${x.story.t}"</div><div class="sw">${x.story.w}</div></div>`:''}
+      <div class="ctas">
+        <button class="btn ghost ${saved?'on':''}" id="saveBtn" onclick="toggleSave(${i}, true)">${saved?'❤ 담음':'♡ 관심 채널로 담기'}</button>
+        <button class="btn" onclick="inquireDirect(${i})">이 채널에 문의 보내기 →</button>
+      </div>
+      <p style="font-size:11.5px;color:var(--ink-soft);text-align:center;margin-top:10px;">
+        문의는 마켓인이 채널을 컨택해 영업일 내 메일로 회신해 드려요.
+      </p>`;
+    document.getElementById('modal').classList.add('open');
+  }
+  function closeModal(){document.getElementById('modal').classList.remove('open');}
+  document.getElementById('modal').onclick=e=>{if(e.target.id==='modal')closeModal();};
+
+  function toggleSave(i, fromModal){
+    if(tray.has(i)){tray.delete(i); toast('관심 채널에서 뺐어요');}
+    else{tray.add(i); toast('관심 채널에 담았어요 ❤');}
+    updateTray();
+    render();
+    renderPopular();
+    if(fromModal) openModal(i);
+  }
+  function clearTray(){tray.clear(); updateTray(); render(); renderPopular(); toast('관심 채널을 비웠어요');}
+  function updateTray(){
+    const n = tray.size;
+    document.getElementById('trayN').textContent = n;
+    document.getElementById('tray').classList.toggle('show', n>0);
+  }
+  function askProposal(){
+    if(tray.size===0) return;
+    openLeadForm([...tray]);
+  }
+  function inquireDirect(i){
+    closeModal();
+    openLeadForm([i]);
+  }
+
+  function openLeadForm(channelIndices){
+    const names = channelIndices.map(i=>CH[i].n);
+    const box = document.getElementById('leadChsBox');
+    if(names.length){
+      box.style.display='block';
+      document.getElementById('leadChannels').innerHTML =
+        names.map(n=>`<span class="chs-tag">${n}</span>`).join('');
+      document.getElementById('hiddenChannels').value = names.join(', ');
+    } else {
+      box.style.display='none';
+      document.getElementById('hiddenChannels').value = '';
+    }
+    document.getElementById('leadModal').classList.add('open');
+  }
+  function closeLeadModal(){
+    document.getElementById('leadModal').classList.remove('open');
+    // 다음 진입 위해 폼 초기 상태로 복원
+    setTimeout(()=>{
+      const box = document.getElementById('leadModalBox');
+      if(!box.querySelector('#leadForm')){
+        // 성공 화면 후 초기화 — 페이지 리로드가 가장 안전
+        location.reload();
+      }
+    }, 300);
+  }
+  document.getElementById('leadModal').onclick=e=>{
+    if(e.target.id==='leadModal')closeLeadModal();
+  };
+  document.getElementById('leadForm').addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const form = e.target;
+    const btn = form.querySelector('button[type=submit]');
+    btn.disabled = true;
+    btn.textContent = '보내는 중...';
+    try{
+      const res = await fetch(form.action, {
+        method:'POST',
+        body: new FormData(form),
+        headers:{'Accept':'application/json'}
+      });
+      if(!res.ok) throw new Error('failed');
+      document.getElementById('leadModalBox').innerHTML = `
+        <button class="x" onclick="closeLeadModal()">✕</button>
+        <div class="leadsuccess">
+          <div class="ic">✉️</div>
+          <h2>요청이 접수됐어요</h2>
+          <p>info@weirdsector.co.kr로 전달됐어요.<br>
+             영업일 내에 회신 드릴게요.</p>
+          <button class="btn" onclick="closeLeadModal()" style="margin-top:20px;">닫기</button>
+        </div>`;
+      tray.clear();
+      updateTray();
+    }catch(err){
+      btn.disabled = false;
+      btn.textContent = '제안서 요청 보내기 →';
+      alert('전송에 실패했어요. 잠시 후 다시 시도해주세요.\n(첫 사용 시엔 info@weirdsector.co.kr로 도착한 인증 메일 클릭이 필요해요.)');
+    }
+  });
+
+  let toastTimer;
+  function toast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+  }
+
+  document.getElementById('q').addEventListener('input',e=>{
+    query = e.target.value; render();
+  });
+  document.getElementById('clearmood').onclick=()=>{
+    activeMood = null;
+    document.querySelectorAll('.mood').forEach(x=>x.classList.remove('on'));
+    document.getElementById('clearmood').style.display='none';
+    render();
+  };
+
+  document.getElementById('total').textContent = CH.length;
+  document.getElementById('catn').textContent = CATS.length;
+  buildMoods();
+  buildCats();
+  renderPopular();
+  render();
+</script>
+</body>
+</html>
